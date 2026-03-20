@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  code      String   @id
+  name      String
+  category  String
+  unit      String
+  remark    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventory      Inventory?
+  inboundOrders  InboundOrder[]
+  outboundOrders OutboundOrder[]
+
+  @@index([name])
+  @@index([category])
+}
+
+model Inventory {
+  productCode String   @id
+  quantity    Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  product Product @relation(fields: [productCode], references: [code])
+
+  // CHECK constraint: quantity >= 0
+  // Applied via migration SQL: ALTER TABLE "Inventory" ADD CONSTRAINT "inventory_quantity_non_negative" CHECK ("quantity" >= 0);
+}
+
+model InboundOrder {
+  orderNo     String   @id @default(cuid())
+  productCode String
+  productName String
+  quantity    Int
+  operator    String
+  createdAt   DateTime @default(now())
+
+  product Product @relation(fields: [productCode], references: [code])
+
+  // CHECK constraint: quantity > 0
+  // Applied via migration SQL: ALTER TABLE "InboundOrder" ADD CONSTRAINT "inbound_order_quantity_positive" CHECK ("quantity" > 0);
+
+  @@index([productCode])
+  @@index([createdAt])
+}
+
+model OutboundOrder {
+  orderNo     String   @id @default(cuid())
+  productCode String
+  productName String
+  quantity    Int
+  operator    String
+  createdAt   DateTime @default(now())
+
+  product Product @relation(fields: [productCode], references: [code])
+
+  // CHECK constraint: quantity > 0
+  // Applied via migration SQL: ALTER TABLE "OutboundOrder" ADD CONSTRAINT "outbound_order_quantity_positive" CHECK ("quantity" > 0);
+
+  @@index([productCode])
+  @@index([createdAt])
+}

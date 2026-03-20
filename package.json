@@ -1,0 +1,99 @@
+{
+  "name": "warehouse-inventory",
+  "version": "1.0.0",
+  "description": "仓库进销存管理系统",
+  "main": "electron-dist/main.js",
+  "author": "Warehouse Team",
+  "license": "MIT",
+  "scripts": {
+    "electron:dev": "tsc -p electron/tsconfig.json && electron .",
+    "build:client": "cd client && npm run build && cp -r dist ../client-dist",
+    "build:server": "cd server && npm run build && cp -r dist ../server-dist",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "build:all": "npm run build:client && npm run build:server && npm run build:electron",
+    "pack": "npm run build:all && electron-builder --dir",
+    "dist": "npm run build:all && electron-builder",
+    "dist:mac": "npm run build:all && electron-builder --mac",
+    "dist:win": "npm run build:all && electron-builder --win"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.0",
+    "prisma": "^6.9.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/cors": "^2.8.17",
+    "@types/node": "^22.10.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.0",
+    "typescript": "^5.7.0"
+  },
+  "build": {
+    "appId": "com.warehouse.inventory",
+    "productName": "仓库进销存管理系统",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron-dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "server-dist",
+        "to": "server-dist"
+      },
+      {
+        "from": "client-dist",
+        "to": "client-dist"
+      },
+      {
+        "from": "server/prisma/schema.prisma",
+        "to": "prisma/schema.prisma"
+      },
+      {
+        "from": "server/prisma/migrations",
+        "to": "prisma/migrations"
+      },
+      {
+        "from": "server/node_modules/.prisma",
+        "to": "node_modules/.prisma"
+      },
+      {
+        "from": "server/node_modules/@prisma",
+        "to": "node_modules/@prisma"
+      },
+      {
+        "from": "node_modules/prisma",
+        "to": "node_modules/prisma"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64"]
+        }
+      ],
+      "icon": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": ["zh_CN", "en_US"],
+      "language": "2052"
+    }
+  }
+}
